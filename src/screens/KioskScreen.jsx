@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import LiveClock from '../components/LiveClock.jsx'
 import EmployeeCard from '../components/EmployeeCard.jsx'
 
-export default function KioskScreen({ onEmployeeSelect, onLogWork, onAdminOpen }) {
+export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onAdminOpen }) {
   const [employees, setEmployees] = useState([])
   const [todayRecords, setTodayRecords] = useState([])
   const [companyName, setCompanyName] = useState('Attendance Manager')
@@ -211,12 +211,24 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onAdminOpen }
             {/* Log Work */}
             <button
               onClick={() => { setActionPicker(null); onLogWork(actionPicker) }}
-              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl mb-4 transition-all text-left font-medium bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300"
+              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl mb-2 transition-all text-left font-medium bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300"
             >
               <span className="text-xl">📝</span>
               <div>
                 <p className="text-sm font-semibold">Log Work</p>
                 <p className="text-xs opacity-60">Add or view daily task entries</p>
+              </div>
+            </button>
+
+            {/* Leaves & Holidays */}
+            <button
+              onClick={() => { setActionPicker(null); onLeaves(actionPicker) }}
+              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl mb-4 transition-all text-left font-medium bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300"
+            >
+              <span className="text-xl">🏝️</span>
+              <div>
+                <p className="text-sm font-semibold">Leaves & Holidays</p>
+                <p className="text-xs opacity-60">View balance and apply</p>
               </div>
             </button>
 

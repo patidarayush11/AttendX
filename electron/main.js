@@ -172,6 +172,50 @@ ipcMain.handle('taskLogs:delete', (event, id) => {
 })
 
 // ──────────────────────────────────────────
+// IPC: Leaves
+// ──────────────────────────────────────────
+
+ipcMain.handle('leaves:getBalance', (event, employeeId) => {
+  return db.getLeaveBalance(employeeId)
+})
+
+ipcMain.handle('leaves:setBalance', (event, employeeId, totalLeaves) => {
+  return db.setLeaveBalance(employeeId, totalLeaves)
+})
+
+ipcMain.handle('leaves:apply', (event, employeeId, startDate, endDate, reason) => {
+  return db.applyLeave(employeeId, startDate, endDate, reason)
+})
+
+ipcMain.handle('leaves:getEmployeeRequests', (event, employeeId) => {
+  return db.getEmployeeLeaveRequests(employeeId)
+})
+
+ipcMain.handle('leaves:getAllRequests', (event, statusFilter) => {
+  return db.getAllLeaveRequests(statusFilter)
+})
+
+ipcMain.handle('leaves:updateRequestStatus', (event, requestId, status) => {
+  return db.updateLeaveRequestStatus(requestId, status)
+})
+
+// ──────────────────────────────────────────
+// IPC: Holidays
+// ──────────────────────────────────────────
+
+ipcMain.handle('holidays:getAll', () => {
+  return db.getPublicHolidays()
+})
+
+ipcMain.handle('holidays:add', (event, date, name) => {
+  return db.addPublicHoliday(date, name)
+})
+
+ipcMain.handle('holidays:delete', (event, id) => {
+  return db.deletePublicHoliday(id)
+})
+
+// ──────────────────────────────────────────
 // IPC: Export
 // ──────────────────────────────────────────
 

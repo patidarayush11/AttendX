@@ -48,6 +48,23 @@ contextBridge.exposeInMainWorld('electronAPI', {
     delete: (id) => ipcRenderer.invoke('taskLogs:delete', id),
   },
 
+  // Leaves
+  leaves: {
+    getBalance: (employeeId) => ipcRenderer.invoke('leaves:getBalance', employeeId),
+    setBalance: (employeeId, totalLeaves) => ipcRenderer.invoke('leaves:setBalance', employeeId, totalLeaves),
+    apply: (employeeId, startDate, endDate, reason) => ipcRenderer.invoke('leaves:apply', employeeId, startDate, endDate, reason),
+    getEmployeeRequests: (employeeId) => ipcRenderer.invoke('leaves:getEmployeeRequests', employeeId),
+    getAllRequests: (statusFilter) => ipcRenderer.invoke('leaves:getAllRequests', statusFilter),
+    updateRequestStatus: (requestId, status) => ipcRenderer.invoke('leaves:updateRequestStatus', requestId, status),
+  },
+
+  // Holidays
+  holidays: {
+    getAll: () => ipcRenderer.invoke('holidays:getAll'),
+    add: (date, name) => ipcRenderer.invoke('holidays:add', date, name),
+    delete: (id) => ipcRenderer.invoke('holidays:delete', id),
+  },
+
   // Listen for admin:open event (from F12 key)
   onAdminOpen: (callback) => {
     ipcRenderer.on('admin:open', callback)

@@ -49,10 +49,36 @@ db.exec(`
     FOREIGN KEY (employee_id) REFERENCES employees(id)
   );
 
+  CREATE TABLE IF NOT EXISTS leave_balances (
+    employee_id INTEGER PRIMARY KEY,
+    total_leaves INTEGER DEFAULT 0,
+    used_leaves INTEGER DEFAULT 0,
+    FOREIGN KEY (employee_id) REFERENCES employees(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS leave_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER NOT NULL,
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL,
+    reason TEXT,
+    status TEXT DEFAULT 'pending',
+    created_at TEXT DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (employee_id) REFERENCES employees(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS public_holidays (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_attendance_date ON attendance(date);
   CREATE INDEX IF NOT EXISTS idx_attendance_employee ON attendance(employee_id);
   CREATE INDEX IF NOT EXISTS idx_task_logs_date ON task_logs(date);
   CREATE INDEX IF NOT EXISTS idx_task_logs_employee ON task_logs(employee_id);
+  CREATE INDEX IF NOT EXISTS idx_leave_requests_employee ON leave_requests(employee_id);
+  CREATE INDEX IF NOT EXISTS idx_public_holidays_date ON public_holidays(date);
 `)
 
 // ──────────────────────────────────────────
@@ -339,8 +365,122 @@ function factoryReset() {
     DELETE FROM attendance;
     DELETE FROM employees;
     DELETE FROM task_logs;
+    DELETE FROM leave_balances;
+    DELETE FROM leave_requests;
+    DELETE FROM public_holidays;
     DELETE FROM settings;
   `)
+  return { success: true }
+}
+
+// ──────────────────────────────────────────
+// Leave Management
+// ──────────────────────────────────────────
+
+function getLeaveBalance(employeeId) {
+  const row = db.prepare('SELECT * FROM leave_balances WHERE employee_id = ?').get(employeeId)
+  if (!row) {
+    // Return default if not explicitly set yet
+    return { employee_id: employeeId, total_leaves: 0, used_leaves: 0 }
+  }
+  return row
+}
+
+function setLeaveBalance(employeeId, totalLeaves) {
+  db.prepare(
+    'INSERT INTO leave_balances (employee_id, total_leaves) VALUES (?, ?) ON CONFLICT(employee_id) DO UPDATE SET total_leaves = excluded.total_leaves'
+  ).run(employeeId, totalLeaves)
+  return { success: true }
+}
+
+function applyLeave(employeeId, startDate, endDate, reason) {
+  const result = db.prepare(
+    'INSERT INTO leave_requests (employee_id, start_date, end_date, reason) VALUES (?, ?, ?, ?)'
+  ).run(employeeId, startDate, endDate, reason)
+  return { success: true, id: result.lastInsertRowid }
+}
+
+function getEmployeeLeaveRequests(employeeId) {
+  return db.prepare(
+    'SELECT * FROM leave_requests WHERE employee_id = ? ORDER BY created_at DESC'
+  ).all(employeeId)
+}
+
+function getAllLeaveRequests(statusFilter = null) {
+  if (statusFilter) {
+    return db.prepare(`
+      SELECT l.*, e.name, e.department, e.employee_id AS emp_id_string
+      FROM leave_requests l
+      JOIN employees e ON l.employee_id = e.id
+      WHERE l.status = ?
+      ORDER BY l.created_at DESC
+    `).all(statusFilter)
+  }
+  return db.prepare(`
+    SELECT l.*, e.name, e.department, e.employee_id AS emp_id_string
+    FROM leave_requests l
+    JOIN employees e ON l.employee_id = e.id
+    ORDER BY l.created_at DESC
+  `).all()
+}
+
+function updateLeaveRequestStatus(requestId, status) {
+  const request = db.prepare('SELECT * FROM leave_requests WHERE id = ?').get(requestId)
+  if (!request) return { success: false, message: 'Request not found' }
+
+  // If approving, calculate days and increment used_leaves
+  if (status === 'approved' && request.status !== 'approved') {
+    // Calculate days between start and end date inclusive
+    const start = new Date(request.start_date)
+    const end = new Date(request.end_date)
+    const diffTime = Math.abs(end - start)
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1 // +1 because inclusive
+
+    db.prepare(`
+      INSERT INTO leave_balances (employee_id, used_leaves) 
+      VALUES (?, ?) 
+      ON CONFLICT(employee_id) DO UPDATE SET used_leaves = used_leaves + excluded.used_leaves
+    `).run(request.employee_id, diffDays)
+  }
+
+  // If changing FROM approved TO something else, revert the used_leaves
+  if (request.status === 'approved' && status !== 'approved') {
+    const start = new Date(request.start_date)
+    const end = new Date(request.end_date)
+    const diffTime = Math.abs(end - start)
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1
+
+    db.prepare(`
+      UPDATE leave_balances SET used_leaves = max(0, used_leaves - ?) WHERE employee_id = ?
+    `).run(diffDays, request.employee_id)
+  }
+
+  db.prepare('UPDATE leave_requests SET status = ? WHERE id = ?').run(status, requestId)
+  return { success: true }
+}
+
+// ──────────────────────────────────────────
+// Public Holidays
+// ──────────────────────────────────────────
+
+function getPublicHolidays() {
+  return db.prepare('SELECT * FROM public_holidays ORDER BY date ASC').all()
+}
+
+function addPublicHoliday(date, name) {
+  try {
+    db.prepare('INSERT INTO public_holidays (date, name) VALUES (?, ?)').run(date, name)
+    return { success: true }
+  } catch (err) {
+    if (err.message.includes('UNIQUE')) {
+      return { success: false, message: 'A holiday on this date already exists.' }
+    }
+    return { success: false, message: err.message }
+  }
+}
+
+function deletePublicHoliday(id) {
+  db.prepare('DELETE FROM public_holidays WHERE id = ?').run(id)
   return { success: true }
 }
 
@@ -368,4 +508,13 @@ module.exports = {
   getTaskLogsForDate,
   deleteTaskLog,
   factoryReset,
+  getLeaveBalance,
+  setLeaveBalance,
+  applyLeave,
+  getEmployeeLeaveRequests,
+  getAllLeaveRequests,
+  updateLeaveRequestStatus,
+  getPublicHolidays,
+  addPublicHoliday,
+  deletePublicHoliday,
 }

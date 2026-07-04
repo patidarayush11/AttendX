@@ -4,11 +4,13 @@ import KioskScreen from './screens/KioskScreen.jsx'
 import PunchConfirm from './screens/PunchConfirm.jsx'
 import PunchSuccess from './screens/PunchSuccess.jsx'
 import TaskLogScreen from './screens/TaskLogScreen.jsx'
+import LeaveScreen from './screens/LeaveScreen.jsx'
 import AdminPanel from './screens/AdminPanel.jsx'
 
 // Screen state machine:
 // 'loading' → 'setup' | 'kiosk' → 'confirm' → 'success' → 'kiosk'
 //                              → 'tasklog' → 'kiosk'
+//                              → 'leaves' → 'kiosk'
 // 'admin' overlay can be activated from 'kiosk' via F12 or button
 
 export default function App() {
@@ -37,6 +39,11 @@ export default function App() {
   const handleLogWork = (employee) => {
     setSelectedEmployee(employee)
     setScreen('tasklog')
+  }
+
+  const handleLeaves = (employee) => {
+    setSelectedEmployee(employee)
+    setScreen('leaves')
   }
 
   const handlePunchDone = (result) => {
@@ -83,6 +90,7 @@ export default function App() {
             <KioskScreen
               onEmployeeSelect={handleEmployeeSelect}
               onLogWork={handleLogWork}
+              onLeaves={handleLeaves}
               onAdminOpen={() => setShowAdmin(true)}
             />
           )}
@@ -105,6 +113,13 @@ export default function App() {
 
           {screen === 'tasklog' && selectedEmployee && (
             <TaskLogScreen
+              employee={selectedEmployee}
+              onDone={() => { setSelectedEmployee(null); setScreen('kiosk') }}
+            />
+          )}
+
+          {screen === 'leaves' && selectedEmployee && (
+            <LeaveScreen
               employee={selectedEmployee}
               onDone={() => { setSelectedEmployee(null); setScreen('kiosk') }}
             />
