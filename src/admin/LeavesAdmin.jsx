@@ -203,8 +203,8 @@ export default function LeavesAdmin() {
         {/* BALANCES TAB */}
         {activeTab === 'balances' && (
           <div>
-            <div className="glass-card overflow-hidden">
-              <table className="w-full text-left text-sm">
+            <div className="glass-card overflow-x-auto">
+              <table className="w-full min-w-[700px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-white/10 bg-white/5">
                     <th className="px-6 py-4 font-medium text-white/60">Employee</th>

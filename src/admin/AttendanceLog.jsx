@@ -139,9 +139,9 @@ export default function AttendanceLog() {
       </div>
 
       {/* Table */}
-      <div className="glass-card overflow-hidden flex-1 flex flex-col">
+      <div className="glass-card overflow-x-auto flex-1 flex flex-col">
         <div className="overflow-y-auto flex-1">
-          <table className="w-full">
+          <table className="w-full min-w-[700px]">
             <thead className="sticky top-0 bg-slate-900/90 backdrop-blur-sm">
               <tr className="border-b border-white/10">
                 <th className="px-4 py-3 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">Employee</th>

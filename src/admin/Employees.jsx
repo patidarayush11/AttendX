@@ -166,8 +166,8 @@ export default function Employees() {
       </div>
 
       {/* Employee Table */}
-      <div className="glass-card overflow-hidden">
-        <table className="w-full">
+      <div className="glass-card overflow-x-auto">
+        <table className="w-full min-w-[800px]">
           <thead>
             <tr className="border-b border-white/10">
               <th className="px-6 py-4 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">Employee</th>
