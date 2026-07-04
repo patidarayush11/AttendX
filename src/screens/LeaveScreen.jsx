@@ -77,7 +77,7 @@ export default function LeaveScreen({ employee, onDone }) {
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-3xl" />
       <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-emerald-600/10 rounded-full blur-3xl" />
 
-      <button onClick={onDone} className="absolute top-6 left-6 btn-ghost flex items-center gap-2 z-10">
+      <button onClick={onDone} className="absolute top-6 left-6 btn-ghost flex items-center gap-2 z-50 pointer-events-auto">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
         </svg>

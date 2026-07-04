@@ -8,7 +8,13 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
   const [companyName, setCompanyName] = useState('Attendance Manager')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
-  const [actionPicker, setActionPicker] = useState(null) // employee object or null
+  
+  // Modals
+  const [actionPicker, setActionPicker] = useState(null) // holds employee object
+  const [pinPrompt, setPinPrompt] = useState(null) // holds employee object for PIN entry
+  const [pinInput, setPinInput] = useState('')
+  const [pinError, setPinError] = useState(null)
+  const [pinLoading, setPinLoading] = useState(false)
 
   const loadData = useCallback(async () => {
     const [emps, records, company] = await Promise.all([
@@ -32,6 +38,37 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
   for (const rec of todayRecords) {
     if (!statusMap[rec.employee_id] || rec.id > statusMap[rec.employee_id].id) {
       statusMap[rec.employee_id] = rec
+    }
+  }
+
+  const handleEmployeeClick = (employee) => {
+    // Check if employee has a PIN set
+    if (employee.pin) {
+      setPinPrompt(employee)
+      setPinInput('')
+      setPinError(null)
+    } else {
+      setActionPicker(employee)
+    }
+  }
+
+  const handlePinSubmit = async (e) => {
+    e.preventDefault()
+    if (!pinInput.trim()) return
+    
+    setPinLoading(true)
+    setPinError(null)
+    
+    const res = await window.electronAPI.employees.verifyPin(pinPrompt.id, pinInput)
+    setPinLoading(false)
+    
+    if (res.success) {
+      const emp = pinPrompt
+      setPinPrompt(null)
+      setActionPicker(emp)
+    } else {
+      setPinError('Incorrect PIN')
+      setPinInput('')
     }
   }
 
@@ -147,7 +184,7 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
                 key={emp.id}
                 employee={emp}
                 status={getEmployeeStatus(emp.id)}
-                onClick={() => setActionPicker(emp)}
+                onClick={() => handleEmployeeClick(emp)}
               />
             ))}
           </div>
@@ -238,6 +275,58 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
             >
               Cancel
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* PIN Auth Modal */}
+      {pinPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setPinPrompt(null)} />
+          <div className="glass-card relative z-10 w-full max-w-sm p-6 flex flex-col animate-scale-in">
+            
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 mx-auto flex items-center justify-center text-white text-2xl mb-3 shadow-xl">
+                🔒
+              </div>
+              <h2 className="text-xl font-bold text-white">Enter PIN</h2>
+              <p className="text-white/50 text-sm mt-1">Authenticate as {pinPrompt.name}</p>
+            </div>
+
+            <form onSubmit={handlePinSubmit}>
+              <div className="mb-4">
+                <input
+                  type="password"
+                  autoFocus
+                  maxLength={10}
+                  value={pinInput}
+                  onChange={e => setPinInput(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-center text-2xl tracking-widest text-white focus:outline-none focus:border-cyan-500 transition-colors"
+                  placeholder="••••"
+                  disabled={pinLoading}
+                />
+              </div>
+              
+              {pinError && (
+                <p className="text-red-400 text-sm text-center mb-4">{pinError}</p>
+              )}
+
+              <button
+                type="submit"
+                disabled={pinLoading || !pinInput}
+                className="w-full btn-primary py-3 mb-2"
+              >
+                {pinLoading ? 'Verifying...' : 'Unlock'}
+              </button>
+              
+              <button
+                type="button"
+                onClick={() => setPinPrompt(null)}
+                className="w-full py-2 text-white/30 hover:text-white/60 text-sm transition-colors"
+              >
+                Cancel
+              </button>
+            </form>
           </div>
         </div>
       )}

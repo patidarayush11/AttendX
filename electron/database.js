@@ -81,6 +81,17 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_public_holidays_date ON public_holidays(date);
 `)
 
+// Schema migrations
+try {
+  // Add pin column to employees if it doesn't exist
+  const tableInfo = db.pragma('table_info(employees)');
+  if (!tableInfo.some(col => col.name === 'pin')) {
+    db.exec('ALTER TABLE employees ADD COLUMN pin TEXT;');
+  }
+} catch (err) {
+  console.error("Migration error: ", err);
+}
+
 // ──────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────
@@ -145,11 +156,12 @@ function getAllEmployees(includeInactive = false) {
 }
 
 function addEmployee(data) {
-  const { name, employee_id, department } = data
+  const { name, employee_id, department, pin } = data
   try {
+    const hashedPin = pin ? bcrypt.hashSync(pin, 10) : null
     const result = db.prepare(
-      'INSERT INTO employees (name, employee_id, department) VALUES (?, ?, ?)'
-    ).run(name, employee_id || null, department || null)
+      'INSERT INTO employees (name, employee_id, department, pin) VALUES (?, ?, ?, ?)'
+    ).run(name, employee_id || null, department || null, hashedPin)
     return { success: true, id: result.lastInsertRowid }
   } catch (err) {
     if (err.message.includes('UNIQUE')) {
@@ -160,11 +172,20 @@ function addEmployee(data) {
 }
 
 function updateEmployee(id, data) {
-  const { name, employee_id, department } = data
+  const { name, employee_id, department, pin } = data
   try {
-    db.prepare(
-      'UPDATE employees SET name = ?, employee_id = ?, department = ? WHERE id = ?'
-    ).run(name, employee_id || null, department || null, id)
+    if (pin !== undefined) {
+      // If pin is provided (even empty), update it
+      const hashedPin = pin ? bcrypt.hashSync(pin, 10) : null
+      db.prepare(
+        'UPDATE employees SET name = ?, employee_id = ?, department = ?, pin = ? WHERE id = ?'
+      ).run(name, employee_id || null, department || null, hashedPin, id)
+    } else {
+      // Keep existing pin
+      db.prepare(
+        'UPDATE employees SET name = ?, employee_id = ?, department = ? WHERE id = ?'
+      ).run(name, employee_id || null, department || null, id)
+    }
     return { success: true }
   } catch (err) {
     if (err.message.includes('UNIQUE')) {
@@ -172,6 +193,12 @@ function updateEmployee(id, data) {
     }
     return { success: false, message: err.message }
   }
+}
+
+function verifyEmployeePIN(employeeId, plainPin) {
+  const emp = db.prepare('SELECT pin FROM employees WHERE id = ?').get(employeeId)
+  if (!emp || !emp.pin) return { success: false, message: 'No PIN set' }
+  return { success: bcrypt.compareSync(plainPin, emp.pin) }
 }
 
 function deactivateEmployee(id) {
@@ -459,6 +486,39 @@ function updateLeaveRequestStatus(requestId, status) {
   return { success: true }
 }
 
+function distributeMonthlyLeaves() {
+  const today = new Date()
+  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+  
+  const lastDistributed = getSetting('last_monthly_leave')
+  if (lastDistributed === currentMonth) {
+    return { success: true, distributed: false, message: 'Already distributed for this month' }
+  }
+
+  // Find all active employees
+  const activeEmployees = db.prepare('SELECT id FROM employees WHERE is_active = 1').all()
+  
+  const updateStmt = db.prepare(`
+    INSERT INTO leave_balances (employee_id, total_leaves) 
+    VALUES (?, 1) 
+    ON CONFLICT(employee_id) DO UPDATE SET total_leaves = total_leaves + 1
+  `)
+
+  const transaction = db.transaction(() => {
+    for (const emp of activeEmployees) {
+      updateStmt.run(emp.id)
+    }
+    setSetting('last_monthly_leave', currentMonth)
+  })
+
+  try {
+    transaction()
+    return { success: true, distributed: true, count: activeEmployees.length }
+  } catch (err) {
+    return { success: false, message: err.message }
+  }
+}
+
 // ──────────────────────────────────────────
 // Public Holidays
 // ──────────────────────────────────────────
@@ -514,7 +574,9 @@ module.exports = {
   getEmployeeLeaveRequests,
   getAllLeaveRequests,
   updateLeaveRequestStatus,
+  distributeMonthlyLeaves,
   getPublicHolidays,
   addPublicHoliday,
   deletePublicHoliday,
+  verifyEmployeePIN,
 }

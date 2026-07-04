@@ -37,6 +37,13 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'))
   }
 
+  // Setup Daily Cron for Monthly Leaves
+  // Run on startup, then every 24 hours
+  db.distributeMonthlyLeaves()
+  setInterval(() => {
+    db.distributeMonthlyLeaves()
+  }, 24 * 60 * 60 * 1000)
+
   // Window can be resized and minimized naturally
 
   // F12 shortcut: send event to renderer to open admin panel
@@ -113,6 +120,10 @@ ipcMain.handle('employees:deactivate', (event, id) => {
 
 ipcMain.handle('employees:reactivate', (event, id) => {
   return db.reactivateEmployee(id)
+})
+
+ipcMain.handle('employees:verifyPin', (event, employeeId, pin) => {
+  return db.verifyEmployeePIN(employeeId, pin)
 })
 
 // ──────────────────────────────────────────

@@ -7,6 +7,7 @@ function EmployeeModal({ employee, onSave, onClose }) {
     name: employee?.name || '',
     employee_id: employee?.employee_id || '',
     department: employee?.department || '',
+    pin: employee?.pin || '',
   })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -55,6 +56,16 @@ function EmployeeModal({ employee, onSave, onClose }) {
               placeholder="e.g. EMP001"
               value={form.employee_id}
               onChange={e => setForm(f => ({ ...f, employee_id: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className="label">PIN</label>
+            <input
+              type="password"
+              className="input-field"
+              placeholder="e.g. 1234"
+              value={form.pin}
+              onChange={e => setForm(f => ({ ...f, pin: e.target.value }))}
             />
           </div>
           <div>
@@ -162,15 +173,16 @@ export default function Employees() {
               <th className="px-6 py-4 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">Employee</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">ID</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">Department</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">PIN Auth</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">Status</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
             {loading ? (
-              <tr><td colSpan={5} className="text-center py-10 text-white/30 text-sm">Loading...</td></tr>
+              <tr><td colSpan={6} className="text-center py-10 text-white/30 text-sm">Loading...</td></tr>
             ) : filtered.length === 0 ? (
-              <tr><td colSpan={5} className="text-center py-10 text-white/30 text-sm">No employees found</td></tr>
+              <tr><td colSpan={6} className="text-center py-10 text-white/30 text-sm">No employees found</td></tr>
             ) : (
               filtered.map(emp => (
                 <tr key={emp.id} className={`hover:bg-white/3 transition-colors ${!emp.is_active ? 'opacity-50' : ''}`}>
@@ -184,6 +196,7 @@ export default function Employees() {
                   </td>
                   <td className="px-6 py-4 text-white/50 text-sm font-mono">{emp.employee_id || '—'}</td>
                   <td className="px-6 py-4 text-white/50 text-sm">{emp.department || '—'}</td>
+                  <td className="px-6 py-4 text-white/50 text-sm">{emp.pin ? '••••' : '—'}</td>
                   <td className="px-6 py-4">
                     {emp.is_active
                       ? <span className="status-in">Active</span>

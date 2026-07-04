@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     update: (id, data) => ipcRenderer.invoke('employees:update', id, data),
     deactivate: (id) => ipcRenderer.invoke('employees:deactivate', id),
     reactivate: (id) => ipcRenderer.invoke('employees:reactivate', id),
+    verifyPin: (employeeId, pin) => ipcRenderer.invoke('employees:verifyPin', employeeId, pin),
   },
 
   // Attendance
