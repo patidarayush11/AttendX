@@ -61,7 +61,7 @@ function EmployeeModal({ employee, onSave, onClose }) {
           <div>
             <label className="label">PIN</label>
             <input
-              type="password"
+              type="text"
               className="input-field"
               placeholder="e.g. 1234"
               value={form.pin}
@@ -196,7 +196,7 @@ export default function Employees() {
                   </td>
                   <td className="px-6 py-4 text-white/50 text-sm font-mono">{emp.employee_id || '—'}</td>
                   <td className="px-6 py-4 text-white/50 text-sm">{emp.department || '—'}</td>
-                  <td className="px-6 py-4 text-white/50 text-sm">{emp.pin ? '••••' : '—'}</td>
+                  <td className="px-6 py-4 text-white/50 text-sm">{emp.pin || '—'}</td>
                   <td className="px-6 py-4">
                     {emp.is_active
                       ? <span className="status-in">Active</span>

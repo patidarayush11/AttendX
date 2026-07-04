@@ -158,10 +158,9 @@ function getAllEmployees(includeInactive = false) {
 function addEmployee(data) {
   const { name, employee_id, department, pin } = data
   try {
-    const hashedPin = pin ? bcrypt.hashSync(pin, 10) : null
     const result = db.prepare(
       'INSERT INTO employees (name, employee_id, department, pin) VALUES (?, ?, ?, ?)'
-    ).run(name, employee_id || null, department || null, hashedPin)
+    ).run(name, employee_id || null, department || null, pin || null)
     return { success: true, id: result.lastInsertRowid }
   } catch (err) {
     if (err.message.includes('UNIQUE')) {
@@ -176,10 +175,9 @@ function updateEmployee(id, data) {
   try {
     if (pin !== undefined) {
       // If pin is provided (even empty), update it
-      const hashedPin = pin ? bcrypt.hashSync(pin, 10) : null
       db.prepare(
         'UPDATE employees SET name = ?, employee_id = ?, department = ?, pin = ? WHERE id = ?'
-      ).run(name, employee_id || null, department || null, hashedPin, id)
+      ).run(name, employee_id || null, department || null, pin || null, id)
     } else {
       // Keep existing pin
       db.prepare(
@@ -198,7 +196,11 @@ function updateEmployee(id, data) {
 function verifyEmployeePIN(employeeId, plainPin) {
   const emp = db.prepare('SELECT pin FROM employees WHERE id = ?').get(employeeId)
   if (!emp || !emp.pin) return { success: false, message: 'No PIN set' }
-  return { success: bcrypt.compareSync(plainPin, emp.pin) }
+  // Backwards compatibility/fallback if someone still has a hashed PIN
+  if (emp.pin.startsWith('$2a$') || emp.pin.startsWith('$2b$')) {
+    return { success: bcrypt.compareSync(plainPin, emp.pin) }
+  }
+  return { success: plainPin === emp.pin }
 }
 
 function deactivateEmployee(id) {
