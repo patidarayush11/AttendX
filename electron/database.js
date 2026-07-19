@@ -346,6 +346,7 @@ function getMonthlySummary(year, month) {
       e.employee_id,
       e.department,
       COUNT(DISTINCT a.date) AS days_present,
+      COUNT(DISTINCT CASE WHEN a.is_wfh = 1 THEN a.date END) AS wfh_days,
       SUM(
         CASE
           WHEN a.clock_out IS NOT NULL

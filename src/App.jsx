@@ -13,11 +13,16 @@ import AdminPanel from './screens/AdminPanel.jsx'
 //                              → 'leaves' → 'kiosk'
 // 'admin' overlay can be activated from 'kiosk' via F12 or button
 
+// Return the kiosk to a clean state after this many ms of no user activity.
+const IDLE_MS = 90000
+
 export default function App() {
   const [screen, setScreen] = useState('loading')
   const [selectedEmployee, setSelectedEmployee] = useState(null)
   const [punchResult, setPunchResult] = useState(null)
   const [showAdmin, setShowAdmin] = useState(false)
+  // Bumped on idle to force-remount KioskScreen, clearing any open modal.
+  const [kioskKey, setKioskKey] = useState(0)
 
   useEffect(() => {
     window.electronAPI.settings.isSetupComplete().then(complete => {
@@ -30,6 +35,30 @@ export default function App() {
 
     return cleanup
   }, [])
+
+  // Idle auto-return: after inactivity, drop back to a fresh kiosk grid.
+  // Skipped during first-run setup and while the app is still loading.
+  useEffect(() => {
+    if (screen === 'loading' || screen === 'setup') return
+    let timer
+    const resetTimer = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        setShowAdmin(false)
+        setSelectedEmployee(null)
+        setPunchResult(null)
+        setScreen('kiosk')
+        setKioskKey(k => k + 1)
+      }, IDLE_MS)
+    }
+    const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'wheel']
+    events.forEach(e => window.addEventListener(e, resetTimer, { passive: true }))
+    resetTimer()
+    return () => {
+      clearTimeout(timer)
+      events.forEach(e => window.removeEventListener(e, resetTimer))
+    }
+  }, [screen, showAdmin])
 
   const handleEmployeeSelect = (employee) => {
     setSelectedEmployee(employee)
@@ -88,6 +117,7 @@ export default function App() {
 
           {screen === 'kiosk' && (
             <KioskScreen
+              key={kioskKey}
               onEmployeeSelect={handleEmployeeSelect}
               onLogWork={handleLogWork}
               onLeaves={handleLeaves}
