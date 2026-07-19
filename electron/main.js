@@ -37,12 +37,7 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'))
   }
 
-  // Setup Daily Cron for Monthly Leaves
-  // Run on startup, then every 24 hours
-  db.distributeMonthlyLeaves()
-  setInterval(() => {
-    db.distributeMonthlyLeaves()
-  }, 24 * 60 * 60 * 1000)
+
 
   // Window can be resized and minimized naturally
 

@@ -488,39 +488,6 @@ function updateLeaveRequestStatus(requestId, status) {
   return { success: true }
 }
 
-function distributeMonthlyLeaves() {
-  const today = new Date()
-  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
-  
-  const lastDistributed = getSetting('last_monthly_leave')
-  if (lastDistributed === currentMonth) {
-    return { success: true, distributed: false, message: 'Already distributed for this month' }
-  }
-
-  // Find all active employees
-  const activeEmployees = db.prepare('SELECT id FROM employees WHERE is_active = 1').all()
-  
-  const updateStmt = db.prepare(`
-    INSERT INTO leave_balances (employee_id, total_leaves) 
-    VALUES (?, 1) 
-    ON CONFLICT(employee_id) DO UPDATE SET total_leaves = total_leaves + 1
-  `)
-
-  const transaction = db.transaction(() => {
-    for (const emp of activeEmployees) {
-      updateStmt.run(emp.id)
-    }
-    setSetting('last_monthly_leave', currentMonth)
-  })
-
-  try {
-    transaction()
-    return { success: true, distributed: true, count: activeEmployees.length }
-  } catch (err) {
-    return { success: false, message: err.message }
-  }
-}
-
 // ──────────────────────────────────────────
 // Public Holidays
 // ──────────────────────────────────────────
@@ -576,7 +543,6 @@ module.exports = {
   getEmployeeLeaveRequests,
   getAllLeaveRequests,
   updateLeaveRequestStatus,
-  distributeMonthlyLeaves,
   getPublicHolidays,
   addPublicHoliday,
   deletePublicHoliday,
