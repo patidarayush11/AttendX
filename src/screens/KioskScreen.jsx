@@ -5,7 +5,7 @@ import EmployeeCard from '../components/EmployeeCard.jsx'
 export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onAdminOpen }) {
   const [employees, setEmployees] = useState([])
   const [todayRecords, setTodayRecords] = useState([])
-  const [companyName, setCompanyName] = useState('Attendance Manager')
+  const [companyName, setCompanyName] = useState('AttendDesk')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   

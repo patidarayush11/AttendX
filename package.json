@@ -1,5 +1,5 @@
 {
-  "name": "attendance-app",
+  "name": "attend-desk",
   "version": "1.0.0",
   "description": "Offline Employee Attendance Kiosk Application",
   "main": "electron/main.js",
@@ -41,8 +41,8 @@
     "react-dom": "^18.3.1"
   },
   "build": {
-    "appId": "com.yourcompany.attendance",
-    "productName": "Attendance Manager",
+    "appId": "com.yourcompany.attenddesk",
+    "productName": "AttendDesk",
     "directories": {
       "output": "dist-electron"
     },
@@ -55,7 +55,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Attendance Manager",
+      "shortcutName": "AttendDesk",
       "runAfterFinish": true
     },
     "files": [
