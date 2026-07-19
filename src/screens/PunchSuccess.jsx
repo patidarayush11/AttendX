@@ -1,5 +1,38 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { format, parseISO } from 'date-fns'
+
+const CONFETTI_COLORS = ['#635BF6', '#4F46E5', '#2E6BEA', '#8b86ff', '#10b981', '#fbbf24']
+
+function Confetti() {
+  const pieces = useMemo(
+    () => Array.from({ length: 36 }, (_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      delay: Math.random() * 0.6,
+      duration: 2 + Math.random() * 1.4,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      rounded: Math.random() > 0.5,
+    })),
+    []
+  )
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-20">
+      {pieces.map(p => (
+        <span
+          key={p.id}
+          className="confetti-piece"
+          style={{
+            left: `${p.left}%`,
+            background: p.color,
+            borderRadius: p.rounded ? '9999px' : '2px',
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
 
 export default function PunchSuccess({ employee, result, onDone }) {
   const [countdown, setCountdown] = useState(4)
@@ -33,19 +66,31 @@ export default function PunchSuccess({ employee, result, onDone }) {
         isIn ? 'bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950' :
         'bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950'
       }`} />
-      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-3xl opacity-20 ${
+      <div className={`aurora-blob absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-3xl opacity-20 ${
         isError ? 'bg-amber-500' : isIn ? 'bg-emerald-500' : 'bg-blue-500'
       }`} />
 
+      {/* Confetti celebration on successful clock-in */}
+      {!isError && isIn && <Confetti />}
+
       <div className="relative z-10 text-center max-w-lg px-8 animate-bounce-in">
         {/* Icon */}
-        <div className={`w-28 h-28 rounded-3xl flex items-center justify-center text-6xl mx-auto mb-8 shadow-2xl ${
-          isError
-            ? 'bg-amber-500/20 border-2 border-amber-500/40'
-            : 'bg-white/10 border-2 border-white/20'
-        }`}>
-          {isError ? '⚠️' : isIn ? '✅' : '👋'}
-        </div>
+        {!isError && isIn ? (
+          <div className="w-28 h-28 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-2xl bg-emerald-500/15 border-2 border-emerald-500/40">
+            <svg className="w-16 h-16" viewBox="0 0 100 100" fill="none">
+              <circle className="check-ring" cx="50" cy="50" r="46" stroke="#10b981" strokeWidth="6" strokeLinecap="round" />
+              <path className="check-mark" d="M28 52 L44 68 L74 34" stroke="#10b981" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+        ) : (
+          <div className={`w-28 h-28 rounded-3xl flex items-center justify-center text-6xl mx-auto mb-8 shadow-2xl ${
+            isError
+              ? 'bg-amber-500/20 border-2 border-amber-500/40'
+              : 'bg-white/10 border-2 border-white/20'
+          }`}>
+            {isError ? '⚠️' : '👋'}
+          </div>
+        )}
 
         {/* Message */}
         {isError ? (

@@ -1,5 +1,53 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { format, parseISO } from 'date-fns'
+
+function CountUp({ value, className }) {
+  const [display, setDisplay] = useState(0)
+  const rafRef = useRef()
+  useEffect(() => {
+    const from = 0
+    const duration = 900
+    const start = performance.now()
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1)
+      const eased = 1 - Math.pow(1 - t, 3)
+      setDisplay(Math.round(from + (value - from) * eased))
+      if (t < 1) rafRef.current = requestAnimationFrame(tick)
+    }
+    rafRef.current = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafRef.current)
+  }, [value])
+  return <span className={className}>{display}</span>
+}
+
+// Tiny sparkline of today's clock-in activity by hour (7am–7pm)
+function Sparkline({ records }) {
+  const START = 7, END = 19
+  const buckets = Array.from({ length: END - START }, () => 0)
+  for (const r of records) {
+    if (!r.clock_in) continue
+    try {
+      const h = parseISO(r.clock_in).getHours()
+      if (h >= START && h < END) buckets[h - START] += 1
+    } catch { /* ignore */ }
+  }
+  const max = Math.max(1, ...buckets)
+  const w = 100, h = 32
+  const step = w / (buckets.length - 1)
+  const pts = buckets.map((v, i) => `${(i * step).toFixed(1)},${(h - (v / max) * (h - 4) - 2).toFixed(1)}`)
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="w-full h-10">
+      <defs>
+        <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#635BF6" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#635BF6" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={`0,${h} ${pts.join(' ')} ${w},${h}`} fill="url(#spark)" />
+      <polyline points={pts.join(' ')} fill="none" stroke="#8b86ff" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  )
+}
 
 export default function Dashboard() {
   const [todayData, setTodayData] = useState([])
@@ -61,14 +109,29 @@ export default function Dashboard() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-4 gap-4 mb-6">
         {statCards.map(card => (
-          <div key={card.label} className={`glass-card p-6 border ${colorMap[card.color]}`}>
+          <div key={card.label} className={`glass-card p-6 border ${colorMap[card.color]} transition-transform duration-200 hover:-translate-y-1`}>
             <div className="text-3xl mb-3">{card.icon}</div>
-            <div className="text-3xl font-bold text-white">{loading ? '—' : card.value}</div>
+            <div className="text-3xl font-extrabold text-white">
+              {loading ? '—' : <CountUp value={card.value} />}
+            </div>
             <div className="text-sm text-white/50 mt-1">{card.label}</div>
           </div>
         ))}
+      </div>
+
+      {/* Activity Sparkline */}
+      <div className="glass-card p-5 mb-8">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-white/70 text-sm font-semibold">Clock-in activity today</h2>
+          <span className="text-white/30 text-xs">7 AM – 7 PM</span>
+        </div>
+        {loading ? (
+          <div className="h-10 flex items-center text-white/20 text-xs">Loading…</div>
+        ) : (
+          <Sparkline records={todayData} />
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-6">

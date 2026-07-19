@@ -7,7 +7,15 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        brand: {
+          light: '#8b86ff',
+          DEFAULT: '#635BF6',
+          indigo: '#4F46E5',
+          blue: '#2E6BEA',
+        },
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

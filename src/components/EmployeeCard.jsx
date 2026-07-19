@@ -24,11 +24,11 @@ export default function EmployeeCard({ employee, status, onClick }) {
     <button
       onClick={onClick}
       className={`
-        group relative flex flex-col items-center p-5 rounded-2xl border transition-all duration-200
-        hover:scale-105 active:scale-95 cursor-pointer text-center
+        group relative flex flex-col items-center p-5 rounded-2xl border transition-all duration-300
+        hover:scale-105 hover:-translate-y-1 active:scale-95 cursor-pointer text-center
         ${isIn
-          ? 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20 hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-500/20'
-          : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20 hover:shadow-xl hover:shadow-indigo-500/10'
+          ? 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20 hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-500/20 glow-pulse'
+          : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-brand/40 hover:shadow-xl hover:shadow-brand/20'
         }
       `}
     >

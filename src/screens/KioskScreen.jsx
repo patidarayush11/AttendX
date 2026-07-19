@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import LiveClock from '../components/LiveClock.jsx'
 import EmployeeCard from '../components/EmployeeCard.jsx'
+import brandIcon from '../brand/icon.svg'
 
 export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onAdminOpen }) {
   const [employees, setEmployees] = useState([])
@@ -103,25 +104,20 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
 
   return (
     <div className="w-full h-full flex flex-col bg-slate-900 relative overflow-hidden">
-      {/* Background gradient */}
+      {/* Background gradient + animated aurora */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950" />
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-violet-600/10 rounded-full blur-3xl" />
+      <div className="aurora-blob absolute top-0 right-0 w-[600px] h-[600px] bg-brand/20 rounded-full blur-3xl" />
+      <div className="aurora-blob-2 absolute bottom-0 left-0 w-[440px] h-[440px] bg-brand-blue/20 rounded-full blur-3xl" />
+      <div className="aurora-blob absolute top-1/3 left-1/2 w-[380px] h-[380px] bg-violet-600/10 rounded-full blur-3xl" />
 
       {/* Header */}
       <header className="relative z-10 flex items-center justify-between px-8 pt-6 pb-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center overflow-hidden">
-            {logo ? (
-              <img src={logo} alt={companyName} className="w-full h-full object-contain" />
-            ) : (
-              <svg className="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            )}
+          <div className="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center shadow-lg shadow-brand/30 ring-1 ring-white/10">
+            <img src={logo || brandIcon} alt={companyName} className="w-full h-full object-contain" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white">{companyName}</h1>
+            <h1 className="text-2xl font-extrabold text-white tracking-tight">{companyName}</h1>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
               <span className="text-emerald-400 text-sm font-medium">{presentCount} Present</span>

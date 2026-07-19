@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Brand font: Manrope (variable) ───────────────────── */
+@font-face {
+  font-family: 'Manrope';
+  src: url('./fonts/Manrope-VF.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   * {
     -webkit-user-select: none;
@@ -26,7 +35,9 @@
     padding: 0;
     overflow: hidden;
     background-color: #0f172a;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   /* Custom scrollbar */
@@ -49,12 +60,25 @@
 
 @layer components {
   .glass-card {
-    @apply bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl;
+    @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl;
+    box-shadow: 0 8px 32px -12px rgba(0,0,0,0.5), inset 0 1px 0 0 rgba(255,255,255,0.06);
   }
 
+  /* Brand gradient button */
   .btn-primary {
-    @apply px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl
-           transition-all duration-200 active:scale-95 shadow-lg shadow-indigo-500/20;
+    @apply relative overflow-hidden px-6 py-3 text-white font-semibold rounded-xl
+           transition-all duration-200 active:scale-95;
+    background-image: linear-gradient(135deg, #635BF6 0%, #4F46E5 55%, #2E6BEA 100%);
+    background-size: 160% 160%;
+    background-position: 0% 50%;
+    box-shadow: 0 8px 24px -8px rgba(79,70,229,0.6), inset 0 1px 0 0 rgba(255,255,255,0.18);
+  }
+  .btn-primary:hover {
+    background-position: 100% 50%;
+    box-shadow: 0 10px 30px -6px rgba(79,70,229,0.75), inset 0 1px 0 0 rgba(255,255,255,0.22);
+  }
+  .btn-primary:disabled {
+    @apply opacity-50 cursor-not-allowed;
   }
 
   .btn-danger {
@@ -77,9 +101,20 @@
            placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-indigo-500/50
            focus:border-indigo-500/50 transition-all duration-200;
   }
+  .input-field:focus {
+    box-shadow: 0 0 0 4px rgba(99,91,246,0.15), 0 0 22px -6px rgba(99,91,246,0.5);
+  }
 
   .label {
     @apply block text-sm font-medium text-white/70 mb-1.5;
+  }
+
+  /* Gradient text accent */
+  .text-brand-gradient {
+    background-image: linear-gradient(120deg, #8b86ff 0%, #635BF6 45%, #2E6BEA 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .status-in {
@@ -97,3 +132,79 @@
            bg-amber-500/20 text-amber-300 border border-amber-500/30;
   }
 }
+
+/* ── Animated aurora background ───────────────────────── */
+.aurora-blob {
+  will-change: transform;
+  animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+.aurora-blob-2 {
+  animation: auroraDrift2 22s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(60px, -40px) scale(1.15); }
+  100% { transform: translate(-30px, 50px) scale(0.95); }
+}
+@keyframes auroraDrift2 {
+  0%   { transform: translate(0, 0) scale(1.05); }
+  50%  { transform: translate(-50px, 40px) scale(0.9); }
+  100% { transform: translate(40px, -30px) scale(1.1); }
+}
+
+/* ── Success checkmark draw ───────────────────────────── */
+.check-ring {
+  stroke-dasharray: 289;
+  stroke-dashoffset: 289;
+  animation: drawRing 0.7s ease-out forwards;
+}
+.check-mark {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: drawMark 0.4s 0.5s ease-out forwards;
+}
+@keyframes drawRing { to { stroke-dashoffset: 0; } }
+@keyframes drawMark { to { stroke-dashoffset: 0; } }
+
+/* ── Confetti ─────────────────────────────────────────── */
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 14px;
+  opacity: 0;
+  animation: confettiFall 2.6s ease-in forwards;
+}
+@keyframes confettiFall {
+  0%   { opacity: 1; transform: translateY(0) rotateZ(0deg); }
+  100% { opacity: 0; transform: translateY(105vh) rotateZ(720deg); }
+}
+
+/* ── Scale/spring in (modals) ─────────────────────────── */
+.animate-scale-in {
+  animation: scaleIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes scaleIn {
+  0%   { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ── Ripple on tap ────────────────────────────────────── */
+.ripple {
+  position: absolute;
+  border-radius: 9999px;
+  transform: scale(0);
+  background: rgba(255,255,255,0.35);
+  animation: rippleExpand 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes rippleExpand {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Slow glow pulse */
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.0); }
+  50%      { box-shadow: 0 0 22px -2px rgba(16,185,129,0.55); }
+}
+.glow-pulse { animation: glowPulse 2.4s ease-in-out infinite; }
