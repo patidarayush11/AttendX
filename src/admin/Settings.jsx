@@ -16,13 +16,47 @@ export default function Settings() {
   const [factoryResetConfirm, setFactoryResetConfirm] = useState(false)
   const [saving, setSaving] = useState(false)
   const [companySaved, setCompanySaved] = useState(false)
+  const [logo, setLogo] = useState('')
+  const [logoError, setLogoError] = useState('')
+  const [logoSaved, setLogoSaved] = useState(false)
 
   useEffect(() => {
     window.electronAPI.settings.get('company_name').then(name => {
       setCompanyName(name || '')
       setNewCompanyName(name || '')
     })
+    window.electronAPI.settings.get('company_logo').then(l => setLogo(l || ''))
   }, [])
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = '' // allow re-selecting same file
+    if (!file) return
+    setLogoError('')
+    if (!file.type.startsWith('image/')) {
+      setLogoError('Please choose an image file.')
+      return
+    }
+    if (file.size > 512 * 1024) {
+      setLogoError('Image too large. Max 512 KB.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = async () => {
+      const dataUrl = reader.result
+      await window.electronAPI.settings.set('company_logo', dataUrl)
+      setLogo(dataUrl)
+      setLogoSaved(true)
+      setTimeout(() => setLogoSaved(false), 2000)
+    }
+    reader.onerror = () => setLogoError('Failed to read file.')
+    reader.readAsDataURL(file)
+  }
+
+  const handleLogoRemove = async () => {
+    await window.electronAPI.settings.set('company_logo', '')
+    setLogo('')
+  }
 
   const saveCompanyName = async () => {
     if (!newCompanyName.trim()) return
@@ -100,6 +134,36 @@ export default function Settings() {
             <button onClick={saveCompanyName} disabled={saving || newCompanyName === companyName} className="btn-primary whitespace-nowrap">
               {companySaved ? '✓ Saved!' : saving ? 'Saving...' : 'Save'}
             </button>
+          </div>
+        </div>
+
+        {/* Company Logo */}
+        <div className="glass-card p-6">
+          <h2 className="text-lg font-semibold text-white mb-1">Company Logo</h2>
+          <p className="text-white/40 text-sm mb-4">Shown on the kiosk screen header. PNG, JPG or SVG · max 512 KB.</p>
+          <div className="flex items-center gap-5">
+            <div className="w-20 h-20 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+              {logo ? (
+                <img src={logo} alt="Company logo" className="w-full h-full object-contain" />
+              ) : (
+                <svg className="w-8 h-8 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                </svg>
+              )}
+            </div>
+            <div className="flex-1">
+              <div className="flex gap-3">
+                <label className="btn-ghost cursor-pointer">
+                  {logo ? 'Change Logo' : 'Upload Logo'}
+                  <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+                </label>
+                {logo && (
+                  <button onClick={handleLogoRemove} className="btn-danger">Remove</button>
+                )}
+              </div>
+              {logoSaved && <p className="text-emerald-400 text-sm mt-2">✓ Logo saved!</p>}
+              {logoError && <p className="text-red-400 text-sm mt-2">{logoError}</p>}
+            </div>
           </div>
         </div>
 

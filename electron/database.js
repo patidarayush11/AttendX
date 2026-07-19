@@ -88,6 +88,11 @@ try {
   if (!tableInfo.some(col => col.name === 'pin')) {
     db.exec('ALTER TABLE employees ADD COLUMN pin TEXT;');
   }
+  // Add is_wfh column to attendance (marks work-from-home entries)
+  const attInfo = db.pragma('table_info(attendance)');
+  if (!attInfo.some(col => col.name === 'is_wfh')) {
+    db.exec('ALTER TABLE attendance ADD COLUMN is_wfh INTEGER DEFAULT 0;');
+  }
 } catch (err) {
   console.error("Migration error: ", err);
 }
@@ -292,6 +297,21 @@ function getAttendanceByRange(startDate, endDate, employeeId) {
     hours_worked: calcHours(r.clock_in, r.clock_out),
     is_missing_clockout: !r.clock_out,
   }))
+}
+
+function addManualAttendance(data) {
+  const { employee_id, date, clock_in, clock_out, notes, is_wfh } = data
+  if (!employee_id || !date) {
+    return { success: false, message: 'Employee and date are required' }
+  }
+  try {
+    const result = db.prepare(
+      'INSERT INTO attendance (employee_id, clock_in, clock_out, date, notes, is_wfh) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(employee_id, clock_in || null, clock_out || null, date, notes || null, is_wfh ? 1 : 0)
+    return { success: true, id: result.lastInsertRowid, hoursWorked: calcHours(clock_in, clock_out) }
+  } catch (err) {
+    return { success: false, message: err.message }
+  }
 }
 
 function manualEditAttendance(recordId, data) {
@@ -528,6 +548,7 @@ module.exports = {
   clockOut,
   getTodayAttendance,
   getAttendanceByRange,
+  addManualAttendance,
   manualEditAttendance,
   deleteAttendanceRecord,
   clearOldRecords,

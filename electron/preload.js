@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getToday: () => ipcRenderer.invoke('attendance:getToday'),
     getByRange: (startDate, endDate, employeeId) =>
       ipcRenderer.invoke('attendance:getByRange', startDate, endDate, employeeId),
+    addManual: (data) => ipcRenderer.invoke('attendance:addManual', data),
     manualEdit: (recordId, data) => ipcRenderer.invoke('attendance:manualEdit', recordId, data),
     deleteRecord: (recordId) => ipcRenderer.invoke('attendance:deleteRecord', recordId),
     clearOld: (beforeDate) => ipcRenderer.invoke('attendance:clearOld', beforeDate),

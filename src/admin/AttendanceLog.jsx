@@ -49,12 +49,83 @@ function EditRecordModal({ record, onSave, onClose }) {
   )
 }
 
+function AddWfhModal({ employees, onSave, onClose }) {
+  const [form, setForm] = useState({
+    employee_id: '',
+    date: format(new Date(), 'yyyy-MM-dd'),
+    clock_in: '09:00',
+    clock_out: '18:00',
+    notes: 'Work from home',
+  })
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const toISO = (date, time) => (date && time ? new Date(`${date}T${time}`).toISOString() : null)
+
+  const handleSave = async () => {
+    if (!form.employee_id) { setError('Select an employee.'); return }
+    if (!form.date) { setError('Pick a date.'); return }
+    setSaving(true)
+    const result = await window.electronAPI.attendance.addManual({
+      employee_id: parseInt(form.employee_id),
+      date: form.date,
+      clock_in: toISO(form.date, form.clock_in),
+      clock_out: toISO(form.date, form.clock_out),
+      notes: form.notes,
+      is_wfh: 1,
+    })
+    if (result.success) { onSave() } else { setError(result.message || 'Failed to save.'); setSaving(false) }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="glass-card p-8 max-w-md w-full mx-6 animate-slide-up">
+        <h2 className="text-xl font-bold text-white mb-2">Add Work-From-Home Entry</h2>
+        <p className="text-white/40 text-sm mb-6">Manually record in/out times for a remote work day.</p>
+        <div className="space-y-4">
+          <div>
+            <label className="label">Employee</label>
+            <select className="input-field" value={form.employee_id} onChange={e => setForm(f => ({ ...f, employee_id: e.target.value }))}>
+              <option value="">Select employee…</option>
+              {employees.filter(e => e.is_active).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Date</label>
+            <input type="date" className="input-field" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+          </div>
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <label className="label">Clock In</label>
+              <input type="time" className="input-field" value={form.clock_in} onChange={e => setForm(f => ({ ...f, clock_in: e.target.value }))} />
+            </div>
+            <div className="flex-1">
+              <label className="label">Clock Out</label>
+              <input type="time" className="input-field" value={form.clock_out} onChange={e => setForm(f => ({ ...f, clock_out: e.target.value }))} />
+            </div>
+          </div>
+          <div>
+            <label className="label">Notes</label>
+            <input type="text" className="input-field" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
+          </div>
+          {error && <div className="px-4 py-3 bg-red-500/20 border border-red-500/30 rounded-xl text-red-300 text-sm">{error}</div>}
+        </div>
+        <div className="flex gap-3 mt-8">
+          <button onClick={onClose} className="btn-ghost flex-1">Cancel</button>
+          <button onClick={handleSave} disabled={saving} className="btn-primary flex-1">{saving ? 'Saving...' : 'Add Entry'}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function AttendanceLog() {
   const [records, setRecords] = useState([])
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(false)
   const [editRecord, setEditRecord] = useState(null)
   const [deleteConfirm, setDeleteConfirm] = useState(null)
+  const [showAddWfh, setShowAddWfh] = useState(false)
   const [filters, setFilters] = useState({
     startDate: format(subDays(new Date(), 7), 'yyyy-MM-dd'),
     endDate: format(new Date(), 'yyyy-MM-dd'),
@@ -87,6 +158,7 @@ export default function AttendanceLog() {
       clock_in: r.clock_in ? format(parseISO(r.clock_in), 'yyyy-MM-dd HH:mm:ss') : '',
       clock_out: r.clock_out ? format(parseISO(r.clock_out), 'yyyy-MM-dd HH:mm:ss') : '',
       hours_worked: r.hours_worked || '',
+      work_mode: r.is_wfh ? 'WFH' : 'Office',
       notes: r.notes || '',
     }))
     await window.electronAPI.export.toCSV(exportData, `attendance_${filters.startDate}_to_${filters.endDate}.csv`)
@@ -110,12 +182,20 @@ export default function AttendanceLog() {
           <h1 className="text-2xl font-bold text-white">Attendance Log</h1>
           <p className="text-white/40 text-sm mt-1">{records.length} records found</p>
         </div>
-        <button onClick={handleExport} className="btn-primary flex items-center gap-2" disabled={records.length === 0}>
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          Export CSV
-        </button>
+        <div className="flex gap-3">
+          <button onClick={() => setShowAddWfh(true)} className="btn-ghost flex items-center gap-2">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add WFH Entry
+          </button>
+          <button onClick={handleExport} className="btn-primary flex items-center gap-2" disabled={records.length === 0}>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Export CSV
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -163,7 +243,10 @@ export default function AttendanceLog() {
                   <tr key={rec.id} className={`hover:bg-white/3 transition-colors ${rec.is_missing_clockout ? 'bg-amber-500/5' : ''}`}>
                     <td className="px-4 py-3">
                       <div>
-                        <p className="text-white text-sm font-medium">{rec.name}</p>
+                        <p className="text-white text-sm font-medium flex items-center gap-2">
+                          {rec.name}
+                          {rec.is_wfh ? <span className="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] font-semibold uppercase tracking-wide">WFH</span> : null}
+                        </p>
                         <p className="text-white/30 text-xs">{rec.department || ''}</p>
                       </div>
                     </td>
@@ -191,6 +274,10 @@ export default function AttendanceLog() {
           </table>
         </div>
       </div>
+
+      {showAddWfh && (
+        <AddWfhModal employees={employees} onSave={() => { setShowAddWfh(false); loadRecords() }} onClose={() => setShowAddWfh(false)} />
+      )}
 
       {editRecord && (
         <EditRecordModal record={editRecord} onSave={() => { setEditRecord(null); loadRecords() }} onClose={() => setEditRecord(null)} />

@@ -6,6 +6,7 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
   const [employees, setEmployees] = useState([])
   const [todayRecords, setTodayRecords] = useState([])
   const [companyName, setCompanyName] = useState('AttendDesk')
+  const [logo, setLogo] = useState('')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   
@@ -17,14 +18,16 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
   const [pinLoading, setPinLoading] = useState(false)
 
   const loadData = useCallback(async () => {
-    const [emps, records, company] = await Promise.all([
+    const [emps, records, company, companyLogo] = await Promise.all([
       window.electronAPI.employees.getAll(false),
       window.electronAPI.attendance.getToday(),
       window.electronAPI.settings.get('company_name'),
+      window.electronAPI.settings.get('company_logo'),
     ])
     setEmployees(emps)
     setTodayRecords(records)
     if (company) setCompanyName(company)
+    setLogo(companyLogo || '')
     setLoading(false)
   }, [])
 
@@ -108,10 +111,14 @@ export default function KioskScreen({ onEmployeeSelect, onLogWork, onLeaves, onA
       {/* Header */}
       <header className="relative z-10 flex items-center justify-between px-8 pt-6 pb-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center">
-            <svg className="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-            </svg>
+          <div className="w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center overflow-hidden">
+            {logo ? (
+              <img src={logo} alt={companyName} className="w-full h-full object-contain" />
+            ) : (
+              <svg className="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            )}
           </div>
           <div>
             <h1 className="text-2xl font-bold text-white">{companyName}</h1>

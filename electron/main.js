@@ -141,6 +141,10 @@ ipcMain.handle('attendance:getByRange', (event, startDate, endDate, employeeId) 
   return db.getAttendanceByRange(startDate, endDate, employeeId)
 })
 
+ipcMain.handle('attendance:addManual', (event, data) => {
+  return db.addManualAttendance(data)
+})
+
 ipcMain.handle('attendance:manualEdit', (event, recordId, data) => {
   return db.manualEditAttendance(recordId, data)
 })
