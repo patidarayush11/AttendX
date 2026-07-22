@@ -119,6 +119,62 @@ function AddWfhModal({ employees, onSave, onClose }) {
   )
 }
 
+function AddLeaveModal({ employees, onSave, onClose }) {
+  const [form, setForm] = useState({
+    employee_id: '',
+    date: format(new Date(), 'yyyy-MM-dd'),
+    notes: 'On leave',
+  })
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleSave = async () => {
+    if (!form.employee_id) { setError('Select an employee.'); return }
+    if (!form.date) { setError('Pick a date.'); return }
+    setSaving(true)
+    const result = await window.electronAPI.attendance.addManual({
+      employee_id: parseInt(form.employee_id),
+      date: form.date,
+      clock_in: null,
+      clock_out: null,
+      notes: form.notes,
+      is_leave: 1,
+    })
+    if (result.success) { onSave() } else { setError(result.message || 'Failed to save.'); setSaving(false) }
+  }
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="glass-card p-8 max-w-md w-full mx-6 animate-slide-up">
+        <h2 className="text-xl font-bold text-white mb-2">Add Leave Entry</h2>
+        <p className="text-white/40 text-sm mb-6">Mark an employee as on leave for a day.</p>
+        <div className="space-y-4">
+          <div>
+            <label className="label">Employee</label>
+            <select className="input-field" value={form.employee_id} onChange={e => setForm(f => ({ ...f, employee_id: e.target.value }))}>
+              <option value="">Select employee…</option>
+              {employees.filter(e => e.is_active).map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="label">Date</label>
+            <input type="date" className="input-field" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+          </div>
+          <div>
+            <label className="label">Reason / Notes</label>
+            <input type="text" className="input-field" value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
+          </div>
+          {error && <div className="px-4 py-3 bg-red-500/20 border border-red-500/30 rounded-xl text-red-300 text-sm">{error}</div>}
+        </div>
+        <div className="flex gap-3 mt-8">
+          <button onClick={onClose} className="btn-ghost flex-1">Cancel</button>
+          <button onClick={handleSave} disabled={saving} className="btn-primary flex-1">{saving ? 'Saving...' : 'Add Entry'}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function AttendanceLog() {
   const [records, setRecords] = useState([])
   const [employees, setEmployees] = useState([])
@@ -126,6 +182,7 @@ export default function AttendanceLog() {
   const [editRecord, setEditRecord] = useState(null)
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [showAddWfh, setShowAddWfh] = useState(false)
+  const [showAddLeave, setShowAddLeave] = useState(false)
   const [filters, setFilters] = useState({
     startDate: format(subDays(new Date(), 7), 'yyyy-MM-dd'),
     endDate: format(new Date(), 'yyyy-MM-dd'),
@@ -158,7 +215,7 @@ export default function AttendanceLog() {
       clock_in: r.clock_in ? format(parseISO(r.clock_in), 'yyyy-MM-dd HH:mm:ss') : '',
       clock_out: r.clock_out ? format(parseISO(r.clock_out), 'yyyy-MM-dd HH:mm:ss') : '',
       hours_worked: r.hours_worked || '',
-      work_mode: r.is_wfh ? 'WFH' : 'Office',
+      work_mode: r.is_leave ? 'Leave' : r.is_wfh ? 'WFH' : 'Office',
       notes: r.notes || '',
     }))
     await window.electronAPI.export.toCSV(exportData, `attendance_${filters.startDate}_to_${filters.endDate}.csv`)
@@ -188,6 +245,12 @@ export default function AttendanceLog() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             Add WFH Entry
+          </button>
+          <button onClick={() => setShowAddLeave(true)} className="btn-ghost flex items-center gap-2">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z" />
+            </svg>
+            Add Leave
           </button>
           <button onClick={handleExport} className="btn-primary flex items-center gap-2" disabled={records.length === 0}>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -246,6 +309,7 @@ export default function AttendanceLog() {
                         <p className="text-white text-sm font-medium flex items-center gap-2">
                           {rec.name}
                           {rec.is_wfh ? <span className="px-1.5 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] font-semibold uppercase tracking-wide">WFH</span> : null}
+                          {rec.is_leave ? <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-semibold uppercase tracking-wide">Leave</span> : null}
                         </p>
                         <p className="text-white/30 text-xs">{rec.department || ''}</p>
                       </div>
@@ -255,9 +319,11 @@ export default function AttendanceLog() {
                     <td className="px-4 py-3 text-blue-400 text-sm font-mono">{formatTime(rec.clock_out)}</td>
                     <td className="px-4 py-3 text-white/60 text-sm">{rec.hours_worked ? `${rec.hours_worked}h` : '—'}</td>
                     <td className="px-4 py-3">
-                      {rec.is_missing_clockout
-                        ? <span className="status-missing">⚠ Missing Clock-out</span>
-                        : <span className="status-in">✓ Complete</span>
+                      {rec.is_leave
+                        ? <span className="status-in">🌴 On Leave</span>
+                        : rec.is_missing_clockout
+                          ? <span className="status-missing">⚠ Missing Clock-out</span>
+                          : <span className="status-in">✓ Complete</span>
                       }
                       {rec.notes && <span className="ml-2 text-xs text-indigo-400" title={rec.notes}>📝</span>}
                     </td>
@@ -277,6 +343,10 @@ export default function AttendanceLog() {
 
       {showAddWfh && (
         <AddWfhModal employees={employees} onSave={() => { setShowAddWfh(false); loadRecords() }} onClose={() => setShowAddWfh(false)} />
+      )}
+
+      {showAddLeave && (
+        <AddLeaveModal employees={employees} onSave={() => { setShowAddLeave(false); loadRecords() }} onClose={() => setShowAddLeave(false)} />
       )}
 
       {editRecord && (

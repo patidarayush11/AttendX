@@ -33,6 +33,7 @@ export default function Reports() {
       days_present: row.days_present,
       wfh_days: row.wfh_days || 0,
       office_days: (row.days_present || 0) - (row.wfh_days || 0),
+      leave_days: row.leave_days || 0,
       total_hours: row.total_hours,
     }))
     const filename = `monthly_report_${year}_${String(month).padStart(2, '0')}.csv`
@@ -43,6 +44,7 @@ export default function Reports() {
   const totalPresent = summary.reduce((sum, r) => sum + (r.days_present || 0), 0)
   const totalHours = summary.reduce((sum, r) => sum + (r.total_hours || 0), 0)
   const totalWfh = summary.reduce((sum, r) => sum + (r.wfh_days || 0), 0)
+  const totalLeave = summary.reduce((sum, r) => sum + (r.leave_days || 0), 0)
 
   const years = []
   for (let y = now.getFullYear(); y >= now.getFullYear() - 5; y--) years.push(y)
@@ -78,7 +80,7 @@ export default function Reports() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-5 gap-4 mb-8">
         <div className="glass-card p-6">
           <p className="text-white/40 text-xs font-semibold uppercase tracking-wider mb-2">Total Employees</p>
           <p className="text-3xl font-bold text-white">{summary.length}</p>
@@ -90,6 +92,10 @@ export default function Reports() {
         <div className="glass-card p-6">
           <p className="text-white/40 text-xs font-semibold uppercase tracking-wider mb-2">Work From Home</p>
           <p className="text-3xl font-bold text-purple-400">{totalWfh}<span className="text-lg text-white/30 font-medium"> days</span></p>
+        </div>
+        <div className="glass-card p-6">
+          <p className="text-white/40 text-xs font-semibold uppercase tracking-wider mb-2">On Leave</p>
+          <p className="text-3xl font-bold text-amber-400">{totalLeave}<span className="text-lg text-white/30 font-medium"> days</span></p>
         </div>
         <div className="glass-card p-6">
           <p className="text-white/40 text-xs font-semibold uppercase tracking-wider mb-2">Total Hours Worked</p>
@@ -110,15 +116,16 @@ export default function Reports() {
               <th className="px-6 py-3 text-left text-xs font-semibold text-white/40 uppercase tracking-wider">Department</th>
               <th className="px-6 py-3 text-center text-xs font-semibold text-white/40 uppercase tracking-wider">Days Present</th>
               <th className="px-6 py-3 text-center text-xs font-semibold text-white/40 uppercase tracking-wider">WFH Days</th>
+              <th className="px-6 py-3 text-center text-xs font-semibold text-white/40 uppercase tracking-wider">Leave Days</th>
               <th className="px-6 py-3 text-center text-xs font-semibold text-white/40 uppercase tracking-wider">Total Hours</th>
               <th className="px-6 py-3 text-center text-xs font-semibold text-white/40 uppercase tracking-wider">Avg Hours/Day</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
             {loading ? (
-              <tr><td colSpan={6} className="text-center py-10 text-white/30 text-sm">Loading...</td></tr>
+              <tr><td colSpan={7} className="text-center py-10 text-white/30 text-sm">Loading...</td></tr>
             ) : summary.length === 0 ? (
-              <tr><td colSpan={6} className="text-center py-10 text-white/30 text-sm">No data for this month</td></tr>
+              <tr><td colSpan={7} className="text-center py-10 text-white/30 text-sm">No data for this month</td></tr>
             ) : (
               summary.map(row => {
                 const avgHours = row.days_present > 0 ? Math.round((row.total_hours / row.days_present) * 10) / 10 : 0
@@ -137,6 +144,13 @@ export default function Reports() {
                     <td className="px-6 py-4 text-center">
                       {row.wfh_days > 0 ? (
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm font-bold">{row.wfh_days}</span>
+                      ) : (
+                        <span className="text-white/20 text-lg">—</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      {row.leave_days > 0 ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300 text-sm font-bold">{row.leave_days}</span>
                       ) : (
                         <span className="text-white/20 text-lg">—</span>
                       )}

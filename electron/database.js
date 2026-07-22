@@ -93,6 +93,10 @@ try {
   if (!attInfo.some(col => col.name === 'is_wfh')) {
     db.exec('ALTER TABLE attendance ADD COLUMN is_wfh INTEGER DEFAULT 0;');
   }
+  // Add is_leave column to attendance (marks leave/absent entries)
+  if (!attInfo.some(col => col.name === 'is_leave')) {
+    db.exec('ALTER TABLE attendance ADD COLUMN is_leave INTEGER DEFAULT 0;');
+  }
 } catch (err) {
   console.error("Migration error: ", err);
 }
@@ -295,19 +299,19 @@ function getAttendanceByRange(startDate, endDate, employeeId) {
   return rows.map(r => ({
     ...r,
     hours_worked: calcHours(r.clock_in, r.clock_out),
-    is_missing_clockout: !r.clock_out,
+    is_missing_clockout: !r.is_leave && !!r.clock_in && !r.clock_out,
   }))
 }
 
 function addManualAttendance(data) {
-  const { employee_id, date, clock_in, clock_out, notes, is_wfh } = data
+  const { employee_id, date, clock_in, clock_out, notes, is_wfh, is_leave } = data
   if (!employee_id || !date) {
     return { success: false, message: 'Employee and date are required' }
   }
   try {
     const result = db.prepare(
-      'INSERT INTO attendance (employee_id, clock_in, clock_out, date, notes, is_wfh) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(employee_id, clock_in || null, clock_out || null, date, notes || null, is_wfh ? 1 : 0)
+      'INSERT INTO attendance (employee_id, clock_in, clock_out, date, notes, is_wfh, is_leave) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).run(employee_id, clock_in || null, clock_out || null, date, notes || null, is_wfh ? 1 : 0, is_leave ? 1 : 0)
     return { success: true, id: result.lastInsertRowid, hoursWorked: calcHours(clock_in, clock_out) }
   } catch (err) {
     return { success: false, message: err.message }
@@ -345,8 +349,9 @@ function getMonthlySummary(year, month) {
       e.name,
       e.employee_id,
       e.department,
-      COUNT(DISTINCT a.date) AS days_present,
+      COUNT(DISTINCT CASE WHEN a.is_leave = 1 THEN NULL ELSE a.date END) AS days_present,
       COUNT(DISTINCT CASE WHEN a.is_wfh = 1 THEN a.date END) AS wfh_days,
+      COUNT(DISTINCT CASE WHEN a.is_leave = 1 THEN a.date END) AS leave_days,
       SUM(
         CASE
           WHEN a.clock_out IS NOT NULL
