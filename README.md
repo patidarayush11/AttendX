@@ -1,150 +1,169 @@
-# Attendance Manager
+<div align="center">
 
-A fully offline, cross-platform desktop employee attendance kiosk application built with **Electron + React + SQLite**.
+<img src="assets/icon.png" alt="AttendDesk logo" width="120" />
+
+# AttendDesk
+
+**A fully offline employee attendance kiosk for Windows. Electron + React + SQLite.**
+
+Employees clock in and out on a touchscreen kiosk. Admins manage people, leaves, holidays and reports from a PIN-protected panel. No internet, no cloud, no subscription.
+
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20Installer-635BF6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/patidarayush11/AttendX/releases/latest/download/AttendDesk-Setup.exe)
+
+[![Latest release](https://img.shields.io/github/v/release/patidarayush11/AttendX?style=flat-square&color=2E6BEA)](https://github.com/patidarayush11/AttendX/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/patidarayush11/AttendX/total?style=flat-square&color=635BF6)](https://github.com/patidarayush11/AttendX/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](#license)
+[![GitHub stars](https://img.shields.io/github/stars/patidarayush11/AttendX?style=flat-square)](https://github.com/patidarayush11/AttendX/stargazers)
+
+Built by **[Ayush Patidar](https://github.com/patidarayush11)**. [Follow me on GitHub](https://github.com/patidarayush11) for more projects.
+
+</div>
+
+---
+
+## Download
+
+| Platform | File | |
+|----------|------|---|
+| Windows 10 / 11 (64-bit) | `AttendDesk-Setup.exe` | **[⬇ Download](https://github.com/patidarayush11/AttendX/releases/latest/download/AttendDesk-Setup.exe)** |
+
+All versions are on the [Releases page](https://github.com/patidarayush11/AttendX/releases).
+
+> **Windows SmartScreen warning:** the installer isn't code-signed yet, so Windows may show *"Windows protected your PC"*. Click **More info → Run anyway** to continue. The app makes no network calls; you can check that in the source.
 
 ## Features
 
-- 🖥️ **Kiosk Mode** — Full-screen employee punch screen, employees just tap their name
-- ⏱️ **Clock In / Clock Out** — Auto-detects whether to show clock in or clock out
-- 👥 **Employee Management** — Add, edit, deactivate employees (with soft delete)
-- 📊 **Attendance Reports** — Filter by date range, employee, department; export to CSV
-- 📅 **Monthly Summaries** — Total days present and hours per employee
-- 🔐 **PIN-Protected Admin** — Secure admin panel with bcrypt-hashed 4-digit PIN
-- ✏️ **Manual Corrections** — Admin can edit any attendance record
-- 💾 **Fully Offline** — SQLite database, no internet required, no cloud sync
+### Kiosk (employee side)
+- 🖥️ **Full-screen punch screen.** Employees tap their name card to clock in or out.
+- ⏱️ **Smart clock in / clock out.** The app works out which one applies, overnight shifts included.
+- 🎉 **Animated confirmation.** A success screen with a countdown, then back to the kiosk.
+- 📝 **Daily task logs.** Employees write down what they worked on each day.
+- 🌴 **Leave requests.** Employees apply for leave, see their balance, and check upcoming public holidays.
+- 💤 **Idle auto-return.** After 90 seconds without input the kiosk resets to the home grid.
+
+### Admin panel (PIN protected)
+- 📊 **Dashboard.** Who's in, who's out, missing clock-outs, and a clock-in activity sparkline.
+- 👥 **Employees.** Add, edit and deactivate employees. Deactivating keeps their history.
+- 📋 **Attendance log.** Filter and search, fix records by hand, add **WFH** and **Leave** entries.
+- 🗂️ **Task logs.** Read employees' daily work entries.
+- 📅 **Leaves & holidays.** Approve leave requests, set leave balances, and manage public holidays.
+- 📈 **Monthly reports.** Days present, WFH days, leave days and total hours per employee.
+- 📤 **CSV export.** Export attendance and reports for payroll or spreadsheets.
+- ⚙️ **Settings.** Company name, company logo, admin PIN, and old-data cleanup.
+
+### Under the hood
+- 💾 **Fully offline.** Data lives in a local SQLite database with no internet or cloud sync.
+- 🔐 **Secure by default.** The admin PIN is stored as a bcrypt hash and the renderer runs with context isolation.
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Desktop Shell | Electron 31 |
+| Desktop shell | Electron 31 |
 | UI | React 18 + Vite |
 | Styling | Tailwind CSS |
-| Database | SQLite (better-sqlite3) |
-| PIN Security | bcryptjs |
-| Date Formatting | date-fns |
+| Database | SQLite (better-sqlite3, WAL mode) |
+| PIN security | bcryptjs |
+| Dates | date-fns |
 
-## Getting Started
+## First Launch
+
+On first launch a setup wizard walks you through:
+
+1. **Company name**
+2. **A 4-digit admin PIN** (stored as a bcrypt hash)
+3. **Your first employees**
+
+After that you land on the kiosk screen.
+
+## Usage
+
+### Employee punch
+1. Walk up to the kiosk and tap your name card.
+2. Tap **CLOCK IN** (green) or **CLOCK OUT** (red). The app shows the right one.
+3. A success screen confirms the punch, then the kiosk comes back.
+
+### Admin panel
+- Click **Admin** (top-right) or press **F12**, then enter the PIN.
+- Use the sidebar to switch between Dashboard, Employees, Attendance Log, Task Logs, Leaves & Holidays, Reports and Settings.
+
+## Build From Source
 
 ### Prerequisites
-
 - Node.js 18+ and npm
-- Windows 10/11 (for .exe packaging)
-- Python and Visual C++ build tools (for better-sqlite3 native compilation)
+- Windows 10/11 (to build the `.exe`)
+- Python and Visual C++ Build Tools (to compile `better-sqlite3`)
 
 ### Development
 
 ```bash
-# Install dependencies
-npm install
-
-# Start dev server (Vite) + Electron
-npm run dev
+npm install     # also rebuilds better-sqlite3 for Electron
+npm run dev     # Vite dev server + Electron
 ```
 
-> Note: In dev mode, the app is NOT fullscreen. Press F11 to toggle fullscreen. Press F12 to open the admin panel.
+> In dev mode the window isn't fullscreen. Press **F11** to toggle fullscreen and **F12** to open the admin panel.
 
-### Building the Windows Installer
+### Build the Windows installer
 
 ```bash
-# Build React app + package as Windows NSIS installer
 npm run build:win
 ```
 
-Output: `dist-electron/AttendanceManager-Setup-1.0.0.exe`
+The installer is written to `dist-electron/`.
 
-## First Launch
+## Data Location
 
-On first launch, the Setup Wizard will appear:
+The SQLite database is stored at:
 
-1. **Step 1** — Enter your company name
-2. **Step 2** — Set a 4-digit admin PIN (stored as bcrypt hash)
-3. **Step 3** — Add your first employees
-4. → Lands on the kiosk screen, ready to use
-
-## Usage
-
-### Employee Punch
-1. Employee walks up to the kiosk PC
-2. Taps their name card on the screen
-3. Taps **CLOCK IN** (green) or **CLOCK OUT** (red) — auto-detected
-4. Success screen shows confirmation for 4 seconds
-5. Returns to kiosk screen automatically
-
-### Admin Panel
-- Click the **Admin** button (top-right corner) or press **F12**
-- Enter the admin PIN
-- Navigate using the sidebar:
-  - **Dashboard** — Today's summary (who's in, who's out, missing clock-outs)
-  - **Employees** — Add/edit/deactivate employees
-  - **Attendance Log** — Filter/search records, manual edit, export CSV
-  - **Reports** — Monthly summary by employee
-  - **Settings** — Change company name, change PIN, clear old data
-
-## Database Location
-
-Data is stored in SQLite at:
 ```
-Windows: C:\Users\<username>\AppData\Roaming\AttendanceManager\attendance.db
+C:\Users\<username>\AppData\Roaming\AttendDesk\attendance.db
 ```
 
-This file persists through app updates and is preserved on uninstall.
+App updates and uninstalls leave this file in place.
 
 ## Edge Cases Handled
 
 | Situation | Behavior |
 |-----------|---------|
-| Clock in twice | Shows "already clocked in" warning |
-| Clock out without clock in | Shows "no active clock-in" warning |
-| Overnight shift | Clock-out stored with original clock-in date; hours calculated correctly |
-| Missing clock-out | Flagged with ⚠️ in attendance log and dashboard |
+| Clock in twice | Shows an "already clocked in" warning |
+| Clock out without clock in | Shows a "no active clock-in" warning |
+| Overnight shift | Clock-out attaches to the original clock-in date, and hours are calculated correctly |
+| Missing clock-out | Flagged with ⚠️ in the attendance log and dashboard |
+| Leave / WFH days | Counted separately from office days in monthly reports |
 
 ## Project Structure
 
 ```
-attendance-app/
+AttendX/
 ├── electron/
-│   ├── main.js          # Electron main process, IPC handlers
+│   ├── main.js          # Main process, IPC handlers, CSV export
 │   ├── preload.js       # contextBridge (secure IPC bridge)
-│   └── database.js      # All SQLite operations
+│   └── database.js      # All SQLite operations and business logic
 ├── src/
-│   ├── App.jsx          # Root router (setup → kiosk → confirm → success)
-│   ├── main.jsx         # React entry point
-│   ├── index.css        # Tailwind + global styles
-│   ├── screens/
-│   │   ├── SetupWizard.jsx    # First-launch wizard
-│   │   ├── KioskScreen.jsx    # Employee punch grid
-│   │   ├── PunchConfirm.jsx   # Clock in/out confirmation
-│   │   ├── PunchSuccess.jsx   # Success + countdown
-│   │   └── AdminPanel.jsx     # Admin shell + PIN gate
-│   ├── admin/
-│   │   ├── Dashboard.jsx
-│   │   ├── Employees.jsx
-│   │   ├── AttendanceLog.jsx
-│   │   ├── Reports.jsx
-│   │   └── Settings.jsx
-│   └── components/
-│       ├── EmployeeCard.jsx   # Kiosk grid card
-│       ├── PINEntry.jsx       # Numeric PIN numpad
-│       └── LiveClock.jsx      # Real-time clock
-├── assets/
-│   └── icon.png / icon.ico
-├── package.json
-└── vite.config.js
+│   ├── App.jsx          # Screen state machine (setup → kiosk → confirm → success)
+│   ├── screens/         # SetupWizard, Kiosk, PunchConfirm, PunchSuccess,
+│   │                    # TaskLogScreen, LeaveScreen, AdminPanel
+│   ├── admin/           # Dashboard, Employees, AttendanceLog, TaskLogs,
+│   │                    # LeavesAdmin, Reports, Settings
+│   └── components/      # EmployeeCard, PINEntry, LiveClock
+├── assets/              # App icon (png / ico)
+└── package.json
 ```
 
 ## Security
 
-- Admin PIN is stored as a bcrypt hash (cost factor 10) — never plain text
-- No network calls anywhere in the application
-- Context isolation enabled — renderer cannot access Node.js APIs directly
-- All IPC channels use `contextBridge` with explicit allowlists
+- The admin PIN is stored as a bcrypt hash, never in plain text.
+- The app makes **no network calls**.
+- Context isolation is on, so the renderer can't reach Node.js APIs directly.
+- Every IPC channel goes through an explicit `contextBridge` allowlist.
 
-## Packaging Notes
+## Contributing
 
-- `better-sqlite3` is a native Node module — it's built for the target Electron version via `electron-builder install-app-deps` (runs automatically on `npm install`)
-- The SQLite `.node` binary is excluded from ASAR archive (`asarUnpack`) so it can be loaded at runtime
-- The installer is NSIS-based, supports custom install directory, desktop shortcut, and start menu shortcut
+Issues and pull requests are welcome. If AttendDesk is useful to you, please **⭐ star the repo**. It helps other people find it.
+
+## Author
+
+**Ayush Patidar**: [github.com/patidarayush11](https://github.com/patidarayush11)
 
 ## License
 
