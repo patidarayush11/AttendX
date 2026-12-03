@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/icon.png" alt="AttendDesk logo" width="120" />
+<img src="assets/icon.png" alt="AttendDesk - free offline employee attendance software logo" width="120" />
 
-# AttendDesk
+# AttendDesk: Free Offline Employee Attendance System for Windows
 
-**A fully offline employee attendance kiosk for Windows. Electron + React + SQLite.**
+**Open-source attendance management software and time clock kiosk for small businesses, offices, shops and schools.**
 
-Employees clock in and out on a touchscreen kiosk. Admins manage people, leaves, holidays and reports from a PIN-protected panel. No internet, no cloud, no subscription.
+AttendDesk turns any Windows PC or touchscreen into an **employee time clock**. Staff clock in and out by tapping their name. Managers track attendance, work-from-home (WFH) days, leave requests, public holidays and working hours, then export monthly reports to CSV for payroll. It runs **100% offline**, so there is no internet connection, cloud account or monthly subscription to pay for.
 
 [![Download for Windows](https://img.shields.io/badge/Download-Windows%20Installer-635BF6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/patidarayush11/AttendX/releases/latest/download/AttendDesk-Setup.exe)
 
@@ -22,7 +22,7 @@ Built by **[Ayush Patidar](https://github.com/patidarayush11)**. [Follow me on G
 ---
 
 <p align="center">
-  <img src="docs/screenshots/kiosk.png" alt="AttendDesk kiosk screen" width="900" />
+  <img src="docs/screenshots/kiosk.png" alt="AttendDesk employee attendance kiosk showing clock in and clock out status for each employee" width="900" />
 </p>
 
 ## Screenshots
@@ -31,17 +31,17 @@ Built by **[Ayush Patidar](https://github.com/patidarayush11)**. [Follow me on G
 
 | Tap your name | Clock in | Confirmation |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/confirm.png" alt="Employee action menu" /> | <img src="docs/screenshots/punch.png" alt="Clock in screen" /> | <img src="docs/screenshots/success.png" alt="Clock in success with confetti" /> |
+| <img src="docs/screenshots/confirm.png" alt="Employee menu to clock in, log work or apply for leave" /> | <img src="docs/screenshots/punch.png" alt="Employee time clock screen with clock in button" /> | <img src="docs/screenshots/success.png" alt="Clock in confirmation screen" /> |
 
 ### Admin panel
 
 | Dashboard | Attendance log |
 |:---:|:---:|
-| <img src="docs/screenshots/dashboard.png" alt="Admin dashboard" /> | <img src="docs/screenshots/attendance.png" alt="Attendance log with WFH and leave entries" /> |
+| <img src="docs/screenshots/dashboard.png" alt="Attendance dashboard showing employees present, absent and clocked out today" /> | <img src="docs/screenshots/attendance.png" alt="Employee attendance log with clock in and clock out times, WFH and leave entries" /> |
 | **Monthly reports** | **Leaves & holidays** |
-| <img src="docs/screenshots/reports.png" alt="Monthly report with WFH and leave days" /> | <img src="docs/screenshots/leaves.png" alt="Leave request approvals" /> |
+| <img src="docs/screenshots/reports.png" alt="Monthly attendance report with days present, WFH days, leave days and total hours worked" /> | <img src="docs/screenshots/leaves.png" alt="Leave management screen to approve or reject employee leave requests" /> |
 | **Task logs** | |
-| <img src="docs/screenshots/tasklogs.png" alt="Employee daily task logs" /> | |
+| <img src="docs/screenshots/tasklogs.png" alt="Employee daily work log and timesheet entries" /> | |
 
 <sub>Screenshots use made-up demo data.</sub>
 
@@ -54,6 +54,16 @@ Built by **[Ayush Patidar](https://github.com/patidarayush11)**. [Follow me on G
 All versions are on the [Releases page](https://github.com/patidarayush11/AttendX/releases).
 
 > **Windows SmartScreen warning:** the installer isn't code-signed yet, so Windows may show *"Windows protected your PC"*. Click **More info → Run anyway** to continue. The app makes no network calls; you can check that in the source.
+
+## Who Is It For?
+
+AttendDesk is a good fit if you need a simple **attendance tracker** without the cost or complexity of cloud HR software:
+
+- **Small businesses and offices** that want a staff sign-in / sign-out system on a shared PC
+- **Shops, restaurants, clinics and warehouses** looking for a touchscreen **punch clock** for shift workers
+- **Schools, coaching centres and NGOs** tracking staff attendance and leave
+- **Teams with no reliable internet**, or that don't want employee data stored in the cloud
+- **Anyone replacing a paper attendance register or Excel sheet**
 
 ## Features
 
@@ -180,6 +190,32 @@ AttendX/
 - The app makes **no network calls**.
 - Context isolation is on, so the renderer can't reach Node.js APIs directly.
 - Every IPC channel goes through an explicit `contextBridge` allowlist.
+
+## FAQ
+
+**Is AttendDesk free?**
+Yes. AttendDesk is free and open source under the MIT license. There are no subscriptions or per-employee fees.
+
+**Does it need an internet connection?**
+No. It works fully offline and stores data in a local SQLite database on the PC.
+
+**Does it work on a touchscreen?**
+Yes. The kiosk screen is built for touch, with large name cards and buttons, and works with a mouse too.
+
+**Can I export attendance for payroll?**
+Yes. The attendance log, monthly reports and task logs can all be exported to CSV and opened in Excel or Google Sheets.
+
+**Does it track work from home and leave?**
+Yes. Admins can record WFH and leave days, employees can apply for leave from the kiosk, and monthly reports show office days, WFH days and leave days separately.
+
+**Does it support night shifts?**
+Yes. A clock-out after midnight is attached to the original clock-in, so hours are calculated correctly.
+
+**Which operating systems are supported?**
+The ready-made installer is for Windows 10 and 11 (64-bit). It's built with Electron, so you can build it from source for other platforms, but only Windows is tested.
+
+**Where is my data stored?**
+In `attendance.db` in the app's data folder on your PC (see [Data Location](#data-location)). Back up that file to keep a copy of your records.
 
 ## Contributing
 
