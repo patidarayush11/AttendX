@@ -21,6 +21,30 @@ Built by **[Ayush Patidar](https://github.com/patidarayush11)**. [Follow me on G
 
 ---
 
+<p align="center">
+  <img src="docs/screenshots/kiosk.png" alt="AttendDesk kiosk screen" width="900" />
+</p>
+
+## Screenshots
+
+### Kiosk
+
+| Tap your name | Clock in | Confirmation |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/confirm.png" alt="Employee action menu" /> | <img src="docs/screenshots/punch.png" alt="Clock in screen" /> | <img src="docs/screenshots/success.png" alt="Clock in success with confetti" /> |
+
+### Admin panel
+
+| Dashboard | Attendance log |
+|:---:|:---:|
+| <img src="docs/screenshots/dashboard.png" alt="Admin dashboard" /> | <img src="docs/screenshots/attendance.png" alt="Attendance log with WFH and leave entries" /> |
+| **Monthly reports** | **Leaves & holidays** |
+| <img src="docs/screenshots/reports.png" alt="Monthly report with WFH and leave days" /> | <img src="docs/screenshots/leaves.png" alt="Leave request approvals" /> |
+| **Task logs** | |
+| <img src="docs/screenshots/tasklogs.png" alt="Employee daily task logs" /> | |
+
+<sub>Screenshots use made-up demo data.</sub>
+
 ## Download
 
 | Platform | File | |
