@@ -1,6 +1,6 @@
 {
   "name": "attend-desk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Offline Employee Attendance Kiosk Application",
   "main": "electron/main.js",
   "scripts": {
