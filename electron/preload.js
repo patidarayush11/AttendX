@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     clockIn: (employeeId) => ipcRenderer.invoke('attendance:clockIn', employeeId),
     clockOut: (employeeId) => ipcRenderer.invoke('attendance:clockOut', employeeId),
     getToday: () => ipcRenderer.invoke('attendance:getToday'),
+    getMissingClockouts: () => ipcRenderer.invoke('attendance:getMissingClockouts'),
     getByRange: (startDate, endDate, employeeId) =>
       ipcRenderer.invoke('attendance:getByRange', startDate, endDate, employeeId),
     addManual: (data) => ipcRenderer.invoke('attendance:addManual', data),

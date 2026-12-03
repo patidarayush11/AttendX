@@ -52,16 +52,19 @@ function Sparkline({ records }) {
 export default function Dashboard() {
   const [todayData, setTodayData] = useState([])
   const [employees, setEmployees] = useState([])
+  const [missingClockout, setMissingClockout] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const load = async () => {
-      const [records, emps] = await Promise.all([
+      const [records, emps, missing] = await Promise.all([
         window.electronAPI.attendance.getToday(),
         window.electronAPI.employees.getAll(false),
+        window.electronAPI.attendance.getMissingClockouts(),
       ])
       setTodayData(records)
       setEmployees(emps)
+      setMissingClockout(missing)
       setLoading(false)
     }
     load()
@@ -78,7 +81,6 @@ export default function Dashboard() {
   const presentEmployees = employees.filter(e => statusMap[e.id]?.clock_in && !statusMap[e.id]?.clock_out)
   const absentEmployees = employees.filter(e => !statusMap[e.id])
   const clockedOutEmployees = employees.filter(e => statusMap[e.id]?.clock_out)
-  const missingClockout = todayData.filter(r => r.clock_in && !r.clock_out)
 
   const formatTime = (iso) => {
     if (!iso) return '--'
@@ -190,6 +192,31 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Missing clock-outs from previous days */}
+      {!loading && missingClockout.length > 0 && (
+        <div className="glass-card overflow-hidden mt-6 border border-amber-500/20">
+          <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+            <h2 className="text-white font-semibold">⚠️ Missing Clock-outs ({missingClockout.length})</h2>
+            <span className="text-white/30 text-xs">Fix these from the Attendance Log</span>
+          </div>
+          <div className="divide-y divide-white/5 max-h-64 overflow-y-auto">
+            {missingClockout.map(rec => (
+              <div key={rec.id} className="px-6 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-white text-sm font-medium">{rec.name}</p>
+                  <p className="text-white/30 text-xs">{rec.department || 'No dept.'}</p>
+                </div>
+                <div className="flex items-center gap-4 text-sm">
+                  <span className="text-white/50">{rec.date}</span>
+                  <span className="text-emerald-400">In: {formatTime(rec.clock_in)}</span>
+                  <span className="status-missing">No Clock-out</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Recent Activity */}
       <div className="glass-card overflow-hidden mt-6">
         <div className="px-6 py-4 border-b border-white/10">
@@ -216,7 +243,7 @@ export default function Dashboard() {
                   <span className="text-emerald-400">In: {formatTime(rec.clock_in)}</span>
                   {rec.clock_out
                     ? <span className="text-blue-400">Out: {formatTime(rec.clock_out)}</span>
-                    : <span className="status-missing">No Clock-out</span>
+                    : <span className="status-out">Still in</span>
                   }
                 </div>
               </div>

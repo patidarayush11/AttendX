@@ -137,6 +137,10 @@ ipcMain.handle('attendance:getToday', () => {
   return db.getTodayAttendance()
 })
 
+ipcMain.handle('attendance:getMissingClockouts', () => {
+  return db.getMissingClockouts()
+})
+
 ipcMain.handle('attendance:getByRange', (event, startDate, endDate, employeeId) => {
   return db.getAttendanceByRange(startDate, endDate, employeeId)
 })

@@ -294,13 +294,34 @@ function getAttendanceByRange(startDate, endDate, employeeId) {
   query += ' ORDER BY a.date DESC, a.clock_in DESC'
 
   const rows = db.prepare(query).all(...params)
+  const today = todayDate()
 
-  // Add computed hours_worked
-  return rows.map(r => ({
-    ...r,
-    hours_worked: calcHours(r.clock_in, r.clock_out),
-    is_missing_clockout: !r.is_leave && !!r.clock_in && !r.clock_out,
-  }))
+  // Add computed hours_worked. An open record from today is still in progress;
+  // only an open record from a previous day counts as a missing clock-out.
+  return rows.map(r => {
+    const isOpen = !r.is_leave && !!r.clock_in && !r.clock_out
+    return {
+      ...r,
+      hours_worked: calcHours(r.clock_in, r.clock_out),
+      is_open: isOpen && r.date >= today,
+      is_missing_clockout: isOpen && r.date < today,
+    }
+  })
+}
+
+// Open clock-ins from previous days, i.e. employees who forgot to clock out
+function getMissingClockouts() {
+  return db.prepare(`
+    SELECT a.*, e.name, e.employee_id AS emp_id_string, e.department
+    FROM attendance a
+    JOIN employees e ON a.employee_id = e.id
+    WHERE a.clock_out IS NULL
+      AND a.clock_in IS NOT NULL
+      AND COALESCE(a.is_leave, 0) = 0
+      AND a.date < ?
+      AND e.is_active = 1
+    ORDER BY a.date DESC, a.clock_in DESC
+  `).all(todayDate())
 }
 
 function addManualAttendance(data) {
@@ -553,6 +574,7 @@ module.exports = {
   clockIn,
   clockOut,
   getTodayAttendance,
+  getMissingClockouts,
   getAttendanceByRange,
   addManualAttendance,
   manualEditAttendance,

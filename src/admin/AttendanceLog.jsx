@@ -323,7 +323,9 @@ export default function AttendanceLog() {
                         ? <span className="status-in">🌴 On Leave</span>
                         : rec.is_missing_clockout
                           ? <span className="status-missing">⚠ Missing Clock-out</span>
-                          : <span className="status-in">✓ Complete</span>
+                          : rec.is_open
+                            ? <span className="status-out"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />Still In</span>
+                            : <span className="status-in">✓ Complete</span>
                       }
                       {rec.notes && <span className="ml-2 text-xs text-indigo-400" title={rec.notes}>📝</span>}
                     </td>
